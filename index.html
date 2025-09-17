@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>두더지 잡기 게임</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans KR',Helvetica,Arial;background:#0f1720;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100vh;}
+  h1{font-size:20px;margin:12px 0;}
+  #game{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:10px;width:90vw;max-width:600px;flex:1;align-items:center;justify-items:center;margin-top:10px;}
+  .hole{background:#222;border-radius:12px;aspect-ratio:1/1;width:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+  .mole{width:80%;height:80%;border-radius:50%;background:linear-gradient(180deg,#ffe8b5,#f5c06a);display:flex;align-items:center;justify-content:center;font-size:30px;transform:translateY(100%);transition:transform 0.15s ease;}
+  .hole.active .mole{transform:translateY(0%);}
+  #info{margin:12px;font-size:16px;}
+  #resetBtn{margin:14px;padding:10px 20px;font-size:16px;border:none;border-radius:8px;background:#22c55e;color:#000;display:none;}
+</style>
+</head>
+<body>
+<h1>두더지 잡기</h1>
+<div id="info">남은 시간: <span id="time">15</span>초 | 점수: <span id="score">0</span></div>
+<div id="game"></div>
+<button id="resetBtn">다시 시작</button>
+<script>
+(function(){
+  const game = document.getElementById('game');
+  const timeEl = document.getElementById('time');
+  const scoreEl = document.getElementById('score');
+  const resetBtn = document.getElementById('resetBtn');
+  let holes = [];
+  let gameTimer;
+  let score=0, timeLeft=15, activeIndex=-1;
+  const totalHoles=6;
+
+  function createGrid(){
+    game.innerHTML='';
+    holes=[];
+    for(let i=0;i<totalHoles;i++){
+      const hole=document.createElement('div');
+      hole.className='hole';
+      const mole=document.createElement('div');
+      mole.className='mole';
+      mole.textContent='🐹';
+      hole.appendChild(mole);
+      game.appendChild(hole);
+      holes.push(hole);
+      hole.addEventListener('click',()=>hitMole(i));
+      hole.addEventListener('touchstart',(e)=>{e.preventDefault(); hitMole(i);},{passive:false});
+    }
+  }
+
+  function showRandomMole(){
+    if(activeIndex>=0){holes[activeIndex].classList.remove('active');}
+    const idx=Math.floor(Math.random()*totalHoles);
+    activeIndex=idx;
+    holes[idx].classList.add('active');
+  }
+
+  function hitMole(i){
+    if(i===activeIndex){
+      score++;
+      scoreEl.textContent=score;
+      holes[i].classList.remove('active');
+      activeIndex=-1;
+      if(timeLeft>0){ showRandomMole(); }
+    }
+  }
+
+  function startGame(){
+    score=0; timeLeft=15; scoreEl.textContent=score; timeEl.textContent=timeLeft;
+    resetBtn.style.display='none';
+    showRandomMole();
+    gameTimer=setInterval(()=>{
+      timeLeft--;
+      timeEl.textContent=timeLeft;
+      if(timeLeft<=0){endGame();}
+    },1000);
+  }
+
+  function endGame(){
+    clearInterval(gameTimer);
+    if(activeIndex>=0){holes[activeIndex].classList.remove('active');}
+    activeIndex=-1;
+    document.getElementById('info').textContent=`게임 종료! 총 잡은 두더지: ${score}마리`;
+    resetBtn.style.display='inline-block';
+  }
+
+  resetBtn.addEventListener('click',()=>{
+    document.getElementById('info').innerHTML='남은 시간: <span id="time">15</span>초 | 점수: <span id="score">0</span>';
+    timeEl.textContent=15;
+    scoreEl.textContent=0;
+    startGame();
+  });
+
+  createGrid();
+  startGame();
+})();
+</script>
+</body>
+</html>
